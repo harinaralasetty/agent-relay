@@ -94,7 +94,7 @@ class ClaudeRuntime:
         if process is None:
             return
         # start_new_session gives this runtime ownership of the whole group.
-        # macOS reports EPERM instead of ESRCH once only zombies remain in the group.
+        # EPERM: no member can be signalled (macOS reports it for a group of zombies).
         try:
             os.killpg(process.pid, signal.SIGTERM)
         except (ProcessLookupError, PermissionError):

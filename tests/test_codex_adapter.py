@@ -295,9 +295,13 @@ async def test_terminate_tolerates_eperm_once_group_has_exited(monkeypatch):
         async def wait(self):
             return 0
 
+    sent = []
+
     def killpg(pid, sig):
+        sent.append(sig)
         raise PermissionError(1, "Operation not permitted")
 
     monkeypatch.setattr(codex.os, "killpg", killpg)
     runtime = codex.CodexRuntime.__new__(codex.CodexRuntime)
     await runtime._terminate(ExitedProcess())
+    assert sent == [codex.signal.SIGTERM, codex.signal.SIGKILL]

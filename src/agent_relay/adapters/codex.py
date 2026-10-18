@@ -31,7 +31,7 @@ class CodexRuntime:
 
     async def _terminate(self, process):
         # start_new_session makes this group exclusively owned by this adapter.
-        # macOS reports EPERM instead of ESRCH once only zombies remain in the group.
+        # EPERM: no member can be signalled (macOS reports it for a group of zombies).
         with contextlib.suppress(ProcessLookupError, PermissionError):
             os.killpg(process.pid, signal.SIGTERM)
         try:

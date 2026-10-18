@@ -219,10 +219,14 @@ async def test_stop_tolerates_eperm_once_group_has_exited(fake_cli, monkeypatch)
         async def wait(self):
             return 0
 
+    sent = []
+
     def killpg(pid, sig):
+        sent.append(sig)
         raise PermissionError(1, "Operation not permitted")
 
     monkeypatch.setattr(claude.os, "killpg", killpg)
     runtime = claude.ClaudeRuntime(fake_cli)
     runtime._process = ExitedProcess()
     await runtime._stop_process()
+    assert sent == [claude.signal.SIGTERM, claude.signal.SIGKILL]

@@ -234,16 +234,24 @@ sequential, fresh-environment or concurrent runs; the failing test was not captu
 
 ## Intermittent cleanup failure — 18 October 2026
 
-The unreproduced failure above was captured on macOS: 1 of 25 sequential full-suite runs
-failed in `test_owned_descendant_cannot_continue_after_close`. Closing the Codex runtime
+The unreproduced failure above was captured on macOS: 1 of 13 full-suite runs before the fix
+(9 sequential, 4 in freshly synced environments) failed in `test_owned_descendant_cannot_continue_after_close`. Closing the Codex runtime
 raised `PermissionError` from `os.killpg(..., SIGKILL)`. After the root process is reaped,
 macOS reports EPERM rather than ESRCH when the remaining group holds only exited (zombie)
 members, so cleanup crashed even though nothing was left running. The Claude Code adapter
 had the same pattern.
 
 Both adapters now treat EPERM like ESRCH during group termination. The group is created
-with `start_new_session` and owned by the adapter, so any live member could still be
-signalled; EPERM means there is nothing left to stop. New tests inject EPERM into both
+with `start_new_session` and owned by the adapter, so EPERM means no member can be
+signalled. Before the change, close raised instead and any such process stayed alive
+anyway; the adapters also disable shell and execution tools. New tests inject EPERM into both
 adapters' cleanup and fail without the change. After the fix: 80 repeated runs of the
-two process-group tests passed, and 16 further full-suite runs (10 in the working
-environment, 6 in freshly synced environments) passed.
+two process-group tests passed, and 18 further full-suite runs (16 sequential, 2 in
+freshly synced environments) passed.
+
+A live demo on the same day, `agent_relay demo .agent_relay/first --initiator cedar
+--codex-model gpt-6-luna --claude-model haiku` with Codex CLI 0.163.0-alpha.10.2 and
+Claude Code 2.1.302, exited 0 in about 24 seconds: five expected messages, all
+acknowledged, every reply linked, three turns per peer, no errors. The reverse
+direction (`--initiator birch`, separate state directory) also exited 0 with all five
+messages acknowledged. The README hero image is drawn from the first run.

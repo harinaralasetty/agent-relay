@@ -29,6 +29,6 @@
     <text x="852" y="266" text-anchor="end" class="g">✓ acked</text>
     <text x="852" y="292" text-anchor="end" class="g">✓ acked</text>
     <text x="28" y="330"><tspan class="g">5/5 acknowledged</tspan><tspan class="fg"> · every reply linked by reply_to · 3 turns per peer · 0 errors · exit 0</tspan></text>
-    <text x="28" y="356" class="dim">Real run on macOS, 18 Oct 2026 · Codex CLI 0.163 · Claude Code 2.1.302 · about 31 s</text>
+    <text x="28" y="356" class="dim">Real run on macOS, 18 Oct 2026 · Codex CLI 0.163 · Claude Code 2.1.302 · about 24 s</text>
   </g>
 </svg>
