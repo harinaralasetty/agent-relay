@@ -283,3 +283,21 @@ async def test_owned_descendant_cannot_continue_after_close(fake_codex, tmp_path
         await runtime.close()
     await asyncio.sleep(0.8)
     assert not (tmp_path / "escaped").exists()
+
+
+async def test_terminate_tolerates_eperm_once_group_has_exited(monkeypatch):
+    # macOS killpg reports EPERM instead of ESRCH when only zombies remain in the group.
+    from agent_relay.adapters import codex
+
+    class ExitedProcess:
+        pid = 4242
+
+        async def wait(self):
+            return 0
+
+    def killpg(pid, sig):
+        raise PermissionError(1, "Operation not permitted")
+
+    monkeypatch.setattr(codex.os, "killpg", killpg)
+    runtime = codex.CodexRuntime.__new__(codex.CodexRuntime)
+    await runtime._terminate(ExitedProcess())

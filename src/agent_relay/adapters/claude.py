@@ -94,9 +94,10 @@ class ClaudeRuntime:
         if process is None:
             return
         # start_new_session gives this runtime ownership of the whole group.
+        # macOS reports EPERM instead of ESRCH once only zombies remain in the group.
         try:
             os.killpg(process.pid, signal.SIGTERM)
-        except ProcessLookupError:
+        except (ProcessLookupError, PermissionError):
             pass
         try:
             await asyncio.wait_for(process.wait(), CLEANUP_GRACE_SECONDS)
@@ -105,7 +106,7 @@ class ClaudeRuntime:
         # The leader may exit before its descendants; terminate any remaining group.
         try:
             os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
+        except (ProcessLookupError, PermissionError):
             pass
         await process.wait()
 

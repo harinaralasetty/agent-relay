@@ -231,3 +231,19 @@ Before the 0.3.0a1 source push, the draft was re-checked on macOS without provid
 
 One base-suite run out of about twenty failed and did not reproduce in later
 sequential, fresh-environment or concurrent runs; the failing test was not captured.
+
+## Intermittent cleanup failure — 18 October 2026
+
+The unreproduced failure above was captured on macOS: 1 of 25 sequential full-suite runs
+failed in `test_owned_descendant_cannot_continue_after_close`. Closing the Codex runtime
+raised `PermissionError` from `os.killpg(..., SIGKILL)`. After the root process is reaped,
+macOS reports EPERM rather than ESRCH when the remaining group holds only exited (zombie)
+members, so cleanup crashed even though nothing was left running. The Claude Code adapter
+had the same pattern.
+
+Both adapters now treat EPERM like ESRCH during group termination. The group is created
+with `start_new_session` and owned by the adapter, so any live member could still be
+signalled; EPERM means there is nothing left to stop. New tests inject EPERM into both
+adapters' cleanup and fail without the change. After the fix: 80 repeated runs of the
+two process-group tests passed, and 16 further full-suite runs (10 in the working
+environment, 6 in freshly synced environments) passed.

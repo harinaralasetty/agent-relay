@@ -31,14 +31,15 @@ class CodexRuntime:
 
     async def _terminate(self, process):
         # start_new_session makes this group exclusively owned by this adapter.
-        with contextlib.suppress(ProcessLookupError):
+        # macOS reports EPERM instead of ESRCH once only zombies remain in the group.
+        with contextlib.suppress(ProcessLookupError, PermissionError):
             os.killpg(process.pid, signal.SIGTERM)
         try:
             await asyncio.wait_for(process.wait(), 1)
         except TimeoutError:
             pass
         # Children may outlive the root even if it exited on SIGTERM.
-        with contextlib.suppress(ProcessLookupError):
+        with contextlib.suppress(ProcessLookupError, PermissionError):
             os.killpg(process.pid, signal.SIGKILL)
         await process.wait()
 

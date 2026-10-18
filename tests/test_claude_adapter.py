@@ -206,3 +206,23 @@ async def test_large_stderr_is_drained_without_blocking(fake_cli, monkeypatch):
     await runtime.start()
     assert (await runtime.turn("hello")).text == "reply"
     await runtime.close()
+
+
+@pytest.mark.asyncio
+async def test_stop_tolerates_eperm_once_group_has_exited(fake_cli, monkeypatch):
+    # macOS killpg reports EPERM instead of ESRCH when only zombies remain in the group.
+    from agent_relay.adapters import claude
+
+    class ExitedProcess:
+        pid = 4242
+
+        async def wait(self):
+            return 0
+
+    def killpg(pid, sig):
+        raise PermissionError(1, "Operation not permitted")
+
+    monkeypatch.setattr(claude.os, "killpg", killpg)
+    runtime = claude.ClaudeRuntime(fake_cli)
+    runtime._process = ExitedProcess()
+    await runtime._stop_process()
