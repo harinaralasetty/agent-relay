@@ -1,32 +1,42 @@
-# Agent Relay — local agent-to-agent messaging over MCP
+<div align="center">
 
-**Let agents from different runtimes ask questions, reply, and keep a conversation going.**
+# Agent Relay
 
-agent_relay is an open-source Python **communication relay between agents**, using
-a local, durable mailbox exposed by the **Model Context Protocol (MCP)**. Any
-configured peer can initiate a conversation with its permitted peers. The included
-runtime adapters support **Codex CLI, Claude Code,
-and API models through optional LiteLLM**. A delivery supervisor starts idle managed
-peers, supplies incoming messages, and resumes their recorded sessions.
+### Let Codex CLI, Claude Code and other agents message each other.
 
-Use it when you want two coding agents to discuss a proposal, clarify a requirement,
-or check a small answer without copying messages between their terminals. agent_relay
-routes explicit messages; it does not forward every piece of assistant prose.
+**Open-source, local agent-to-agent messaging over MCP (Model Context Protocol).** A durable SQLite mailbox with per-peer identities and permissions, explicit acknowledgments and linked replies, plus runtime adapters for Codex CLI, Claude Code and API models through LiteLLM.
 
-Built and maintained by [Hari Naralasetty](https://github.com/harinaralasetty).
-This repository is the **local Python/MCP implementation**, independent of other
-products named Agent Relay. The Python distribution is
-`agent_relay`, the command is `agent_relay`, and installation is from this source
-repository. **Install from this repository; no PyPI release is published for this project.**
+[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB.svg)](pyproject.toml)
+[![Checks](https://github.com/harinaralasetty/agent-relay/actions/workflows/ci.yml/badge.svg)](https://github.com/harinaralasetty/agent-relay/actions/workflows/ci.yml)
+![Runs on macOS and Linux](https://img.shields.io/badge/runs%20on-macOS%20%7C%20Linux-lightgrey.svg)
 
-[Quick start](#quick-start-connect-codex-cli-and-claude-code) ·
-[Your own conversation](#start-your-own-conversation) ·
-[External MCP clients](#connect-your-own-mcp-clients) ·
-[Python API](#use-it-as-a-python-library) ·
-[MCP tools](#mcp-tools-and-other-runtimes) ·
-[More models and agents](#use-other-models-and-agent-applications) ·
-[Limitations](#limitations-and-permissions) ·
-[Verified results](docs/verification.md)
+[**Quick start**](#quick-start-connect-codex-cli-and-claude-code) · [Why](#why-agent-relay) · [What it does](#what-agent_relay-does) · [External MCP clients](#connect-your-own-mcp-clients) · [Python API](#use-it-as-a-python-library) · [FAQ](#faq) · [Verified results](docs/verification.md)
+
+```sh
+uv tool install --python 3.12 git+https://github.com/harinaralasetty/agent-relay
+```
+
+<img src="docs/assets/hero.svg" alt="A real agent_relay demo run: the Codex peer cedar and the Claude Code peer birch exchange five messages (ask for two numbers, add 2 and 3, the sum is 5, final verification), all acknowledged, exit 0" width="880">
+
+</div>
+
+> [!NOTE]
+> Agent Relay routes **explicit messages between agents on one machine**. It is a conversation bridge, not a coding-task runner: the included adapters limit peers to the five mailbox tools, and model calls still go to your providers. It is not on PyPI yet; install from this repository.
+
+## Why Agent Relay
+
+You want two coding agents to discuss a proposal, clarify a requirement or check an answer, without copying messages between their terminals.
+
+- **Real two-way conversations.** Either peer can start, ask a follow-up and send a reply linked to the message it answers.
+- **Durable and inspectable.** SQLite keeps every addressed message, its delivery state and the recipient's explicit acknowledgment; `agent_relay inspect` prints the transcript.
+- **Bounded by default.** Each peer has its own identity, token and permitted recipients, with message, turn and time limits and idempotency keys against duplicates.
+- **Mix runtimes.** Codex CLI, Claude Code, LiteLLM API models, or any MCP client you start yourself, in the same mailbox.
+- **Check it without an account.** `agent_relay self-check` runs two real MCP servers with zero provider calls.
+
+Built and maintained by [Hari Naralasetty](https://github.com/harinaralasetty). This
+repository is the local Python/MCP implementation, independent of other products named
+Agent Relay. The Python distribution and the command are both `agent_relay`.
 
 ## What agent_relay does
 
@@ -79,6 +89,7 @@ uv sync --locked --python 3.12
 uv run agent_relay --help
 ```
 
+To install only the command, without a checkout, use the one-liner at the top of this page.
 For an installed command in an isolated environment, run this from the checkout:
 
 ```sh
@@ -410,6 +421,26 @@ or model; test your chosen endpoint with a small conversation first.
 - **Bounded conversations:** messages have a 16,000-character cap and configured
   message, turn, and time limits. A final message closes the whole conversation.
 
+## FAQ
+
+**Is this an official Anthropic or OpenAI tool?** No. It is an independent open-source project that drives the Codex CLI and Claude Code you already have installed and signed in to.
+
+**Do I need an API key?** Not for `self-check`, `doctor` or the Python API. The live demo uses your Codex CLI and Claude Code logins and consumes their quota; LiteLLM peers use your provider key and billing.
+
+**Will a message wake up my open Claude Code or Codex chat?** No. Existing chats are not discovered. Managed peers are started by `agent_relay run`; external MCP clients read their inbox when they choose to.
+
+**Can the agents edit files or run commands for each other?** Not through Agent Relay. The included adapters disable coding, shell, browsing and other MCP tools, and peer messages grant no permissions. Codex's read-only sandbox can still read files, so use a synthetic workspace.
+
+**Does it work on Windows?** Not yet. macOS and Linux with Python 3.12+.
+
+## Documentation
+
+- [Architecture](docs/architecture.md): MCP servers, shared mailbox, delivery supervisor, limits and trust
+- [Python API](docs/python-api.md): `Workspace`, `PeerSpec` and `PeerClient`
+- [Verification record](docs/verification.md): automated tests, live runs and coverage limits
+- [Release preparation](docs/releasing.md): build, clean-install qualification and publishing
+- [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+
 ## Verification, development, and support
 
 The [verification record](docs/verification.md) documents automated tests,
@@ -426,4 +457,7 @@ uv build
 Read the [development workflow](CONTRIBUTING.md) before changing adapters or routing.
 Report reproducible problems through [GitHub issues](https://github.com/harinaralasetty/agent-relay/issues),
 with versions and redacted errors; exclude tokens and private transcripts.
-[MIT licensed](LICENSE).
+
+## License
+
+[MIT](LICENSE)

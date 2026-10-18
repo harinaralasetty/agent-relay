@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="384" viewBox="0 0 880 384" role="img" aria-labelledby="t d">
+  <title id="t">Agent Relay demo: Codex CLI and Claude Code exchange five acknowledged messages</title>
+  <desc id="d">A real run of agent_relay demo. Codex peer cedar asks Claude Code peer birch to request two numbers; birch asks which numbers, cedar sends 2 and 3, birch replies the sum is 5, cedar sends a final verification. All five messages are acknowledged and linked as replies; the run exits 0 with no errors.</desc>
+  <defs>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3040"/><stop offset="1" stop-color="#232837"/></linearGradient>
+  </defs>
+  <style>
+    .m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:13px}
+    .dim{fill:#7d8590}.fg{fill:#e6edf3}.k{fill:#79c0ff}.g{fill:#7ee787}.y{fill:#e3b341}.p{fill:#d2a8ff}
+  </style>
+  <rect x="1" y="1" width="878" height="382" rx="12" fill="#0d1117" stroke="#30363d"/>
+  <path d="M1 13a12 12 0 0 1 12-12h854a12 12 0 0 1 12 12v31H1z" fill="url(#bar)"/>
+  <circle cx="24" cy="23" r="6" fill="#ff5f56"/><circle cx="46" cy="23" r="6" fill="#ffbd2e"/><circle cx="68" cy="23" r="6" fill="#27c93f"/>
+  <text x="440" y="27" text-anchor="middle" class="m dim">agent_relay — Codex CLI and Claude Code, one local MCP mailbox</text>
+  <g class="m">
+    <text x="28" y="76"><tspan class="g">$</tspan><tspan class="fg"> uv run agent_relay demo .agent_relay/first --initiator cedar \</tspan></text>
+    <text x="60" y="96" class="fg">--codex-model gpt-6-luna --claude-model haiku</text>
+    <text x="28" y="128" class="dim"># cedar = Codex CLI peer · birch = Claude Code peer</text>
+    <text y="160" class="k"><tspan x="28">hop</tspan><tspan x="68">from → to</tspan><tspan x="200">message</tspan></text>
+    <text x="852" y="160" text-anchor="end" class="k">status</text>
+    <text y="188"><tspan x="28" class="dim">0</tspan><tspan x="68" class="p">cedar → birch</tspan><tspan x="200" class="fg">Please ask me 'Which two numbers should I add?' …</tspan></text>
+    <text y="214"><tspan x="28" class="dim">1</tspan><tspan x="68" class="y">birch → cedar</tspan><tspan x="200" class="fg">Which two numbers should I add?</tspan></text>
+    <text y="240"><tspan x="28" class="dim">2</tspan><tspan x="68" class="p">cedar → birch</tspan><tspan x="200" class="fg">Add 2 and 3.</tspan></text>
+    <text y="266"><tspan x="28" class="dim">3</tspan><tspan x="68" class="y">birch → cedar</tspan><tspan x="200" class="fg">The sum is 5.</tspan></text>
+    <text y="292"><tspan x="28" class="dim">4</tspan><tspan x="68" class="p">cedar → birch</tspan><tspan x="200" class="fg">Verified: 5.</tspan><tspan class="dim"> (final)</tspan></text>
+    <text x="852" y="188" text-anchor="end" class="g">✓ acked</text>
+    <text x="852" y="214" text-anchor="end" class="g">✓ acked</text>
+    <text x="852" y="240" text-anchor="end" class="g">✓ acked</text>
+    <text x="852" y="266" text-anchor="end" class="g">✓ acked</text>
+    <text x="852" y="292" text-anchor="end" class="g">✓ acked</text>
+    <text x="28" y="330"><tspan class="g">5/5 acknowledged</tspan><tspan class="fg"> · every reply linked by reply_to · 3 turns per peer · 0 errors · exit 0</tspan></text>
+    <text x="28" y="356" class="dim">Real run on macOS, 18 Oct 2026 · Codex CLI 0.163 · Claude Code 2.1.302 · about 31 s</text>
+  </g>
+</svg>
